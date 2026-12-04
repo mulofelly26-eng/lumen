@@ -347,3 +347,27 @@ img.poster { width: 100%; object-fit: cover; padding: 0; }
     html { scroll-behavior: auto; }
     * { transition: none !important; animation: none !important; }
 }
+.row-scroll > .card {
+    flex: 0 0 var(--card-w);
+    width: var(--card-w);
+    min-width: 0;
+    max-width: var(--card-w);
+}
+
+.card-title,
+.card-sub {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;      
+    white-space: nowrap;
+}
+.results > *,
+.results .card,
+.list-item,
+.list-item .card {
+    min-width: 0;
+}
+.list-item {
+    grid-template-columns: minmax(0, 1fr);
+}
