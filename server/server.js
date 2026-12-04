@@ -286,6 +286,7 @@ app.get("/api/history", requireAuth, asyncHandler(async (req, res) => {
  
 app.use("/api/auth", authRouter);
 app.use("/api/watchlist", watchlistRouter);
+app.use("/api/profiles", require("./profiles"));
  
 // Unknown /api routes
 app.use("/api", (req, res) => {
