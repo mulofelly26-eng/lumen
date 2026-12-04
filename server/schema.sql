@@ -169,3 +169,8 @@ GROUP BY m.id
 ORDER BY m.id;
 
 DELETE FROM lumen.movies WHERE id <= 10;
+ALTER TABLE users
+    ADD COLUMN parent_id INT UNSIGNED NULL,
+    ADD COLUMN display_name VARCHAR(30) NULL,
+    ADD COLUMN color VARCHAR(7) NOT NULL DEFAULT '#f2b23c',
+    ADD CONSTRAINT fk_users_parent FOREIGN KEY (parent_id) REFERENCES users (id) ON DELETE CASCADE;

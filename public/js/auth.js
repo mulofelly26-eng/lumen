@@ -49,7 +49,7 @@ function handle(form, url, buildBody, check) {
         button.disabled = true;
         try {
             await send(url, buildBody(values));
-            window.location.href = nextPage();
+            window.location.href = "profiles.html?next=" + encodeURIComponent(nextPage());   // "Who's watching?" comes first
         } catch (error) {
             errorEl.textContent = error.message;
             button.disabled = false;

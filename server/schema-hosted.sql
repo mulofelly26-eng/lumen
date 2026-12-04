@@ -83,3 +83,9 @@ ALTER TABLE movies DROP INDEX uq_movies_tmdb_id,
 
     SELECT id, title, type, tmdb_id, seasons, episodes FROM movies WHERE type <> 'movie' LIMIT 5;
     SELECT id, title, type, tmdb_id, seasons, episodes FROM movies WHERE type = 'tv' LIMIT 3;
+
+    ALTER TABLE users
+    ADD COLUMN parent_id INT UNSIGNED NULL,
+    ADD COLUMN display_name VARCHAR(30) NULL,
+    ADD COLUMN color VARCHAR(7) NOT NULL DEFAULT '#f2b23c',
+    ADD CONSTRAINT fk_users_parent FOREIGN KEY (parent_id) REFERENCES users (id) ON DELETE CASCADE;

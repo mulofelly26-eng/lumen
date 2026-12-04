@@ -1,0 +1,25 @@
+.who-page { max-width: 900px; margin: 0 auto; padding: clamp(32px, 8vh, 80px) var(--gutter); text-align: center; }
+.who-page h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: -0.03em; margin-bottom: 36px; }
+
+.who-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin-bottom: 32px; }
+.who { display: grid; justify-items: center; gap: 10px; width: clamp(96px, 18vw, 140px); }
+.who-tile { display: grid; justify-items: center; gap: 10px; padding: 0; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; }
+.who-avatar { display: grid; place-items: center; width: clamp(96px, 18vw, 140px); aspect-ratio: 1; border-radius: 12px;
+    border: 3px solid transparent; color: #0e1118; font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; transition: border-color 0.2s, transform 0.2s; }
+.who-tile:hover .who-avatar, .who-tile:focus-visible .who-avatar { border-color: var(--text); transform: scale(1.05); }
+.who-tile:hover, .who-tile:focus-visible { color: var(--text); }
+.who-add .who-avatar { background: var(--surface); color: var(--muted); border: 2px dashed #3a4258; }
+.who-delete { padding: 4px 10px; background: transparent; color: #ff8a8a; border: 1px solid #ff8a8a; border-radius: 6px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+
+.who-form { display: grid; gap: 16px; max-width: 360px; margin: 0 auto 24px; padding: 20px; text-align: left;
+    background: var(--surface); border: 1px solid #2a3144; border-radius: 12px; }
+.who-form[hidden] { display: none; }
+.who-form label, .who-form legend { color: var(--muted); font-size: 0.9rem; }
+.who-form input[type=text] { width: 100%; margin-top: 6px; padding: 10px 14px; background: var(--bg); color: var(--text); border: 1px solid #2a3144; border-radius: 8px; font: inherit; }
+.who-form fieldset { border: 0; padding: 0; margin: 0; }
+.swatches { display: flex; gap: 10px; margin-top: 8px; }
+.swatches input { position: absolute; opacity: 0; }
+.swatches label { width: 34px; height: 34px; border-radius: 8px; border: 3px solid transparent; cursor: pointer; }
+.swatches input:checked + label, .swatches input:focus-visible + label { border-color: var(--text); }
+.who-actions { display: flex; gap: 10px; }
+.form-error { min-height: 1.4em; color: #ff8a8a; font-size: 0.92rem; margin-bottom: 12px; }
