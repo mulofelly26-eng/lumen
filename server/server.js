@@ -184,6 +184,52 @@ app.get("/api/movies/:id", asyncHandler(async (req, res) => {
  
     res.json({ ...rows[0], ...details[0] });
 }));
+const seasonCache = new Map();                       // movie id -> { at, seasons }
+const SEASON_CACHE_MS = 24 * 60 * 60 * 1000;         // TMDB data barely changes: ask once a day
+
+app.get("/api/movies/:id/seasons", asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ error: "Movie id must be a positive whole number" });
+    }
+
+    const cached = seasonCache.get(id);
+    if (cached && Date.now() - cached.at < SEASON_CACHE_MS) {
+        res.set("Cache-Control", "public, max-age=3600");
+        return res.json({ seasons: cached.seasons });
+    }
+
+    const [rows] = await pool.execute("SELECT tmdb_id, type FROM movies WHERE id = ?", [id]);
+    if (rows.length === 0) {
+        return res.status(404).json({ error: "Movie not found" });
+    }
+    if (rows[0].type === "movie" || !rows[0].tmdb_id || !process.env.TMDB_TOKEN) {
+        return res.json({ seasons: [] });            // nothing to look up
+    }
+
+    try {
+        const response = await fetch(
+            "https://api.themoviedb.org/3/tv/" + encodeURIComponent(rows[0].tmdb_id),
+            {
+                headers: { accept: "application/json", Authorization: "Bearer " + process.env.TMDB_TOKEN },
+                signal: AbortSignal.timeout(5000),
+            }
+        );
+        if (!response.ok) throw new Error("TMDB answered with status " + response.status);
+
+        const data = await response.json();
+        const seasons = (data.seasons || [])
+            .filter((s) => s.season_number >= 1 && s.episode_count > 0)    // season 0 = "Specials"
+            .map((s) => ({ season: s.season_number, episodes: s.episode_count }));
+
+        seasonCache.set(id, { at: Date.now(), seasons });
+        res.set("Cache-Control", "public, max-age=3600");
+        res.json({ seasons });
+    } catch (err) {
+        console.warn("Could not load seasons from TMDB:", err.message);
+        res.json({ seasons: [] });                   // not cached, so the next visit tries again
+    }
+}));
  
 // ---------- Playback progress ("Continue watching") ----------
 // The logged-in user, set by requireAuth

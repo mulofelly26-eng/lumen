@@ -53,19 +53,59 @@ let currentMovie = null;
 let season  = positiveInt(params.get("season"));
 let episode = positiveInt(params.get("episode"));
 
-// Limits from the database (null = unknown, so no limit)
-function maxSeason()  { return Number(currentMovie.seasons)  || 9999; }
-function maxEpisode() { return Number(currentMovie.episodes) || 9999; }
+// Exact number of episodes in each season, e.g. Map { 1 => 10, 2 => 8 }.
+// Comes from /api/movies/:id/seasons. Stays null if the server could not provide it,
+// and then the dropdowns fall back to the single "episodes" number from the database.
+let seasonEpisodes = null;
 
-// How many entries the dropdowns list. If the database has no number for a title,
-// we still show a sensible list (and always include the current value).
-const FALLBACK_SEASONS  = 20;
+const FALLBACK_SEASONS  = 20;      // only used when nothing is known about a title
 const FALLBACK_EPISODES = 100;
 
-function fillSelect(select, count, selected) {
-    count = Math.max(count, selected);
+async function loadSeasonData() {
+    try {
+        const response = await fetch("/api/movies/" + encodeURIComponent(movieId) + "/seasons");
+        if (!response.ok) return;
+        const data = await response.json();
+        const map = new Map();
+        for (const item of data.seasons || []) {
+            const s = Number(item.season), e = Number(item.episodes);
+            if (Number.isInteger(s) && s >= 1 && Number.isInteger(e) && e >= 1) map.set(s, e);
+        }
+        if (map.size) seasonEpisodes = map;
+    } catch (err) {
+        console.warn("Could not load the season list:", err);
+    }
+}
+
+// Every season number that can be chosen, in order
+function seasonList() {
+    if (seasonEpisodes) return [...seasonEpisodes.keys()].sort((a, b) => a - b);
+    const count = Number(currentMovie.seasons) || FALLBACK_SEASONS;
+    return Array.from({ length: count }, (_, i) => i + 1);
+}
+
+// How many episodes the given season has (9999 = unknown, no limit)
+function episodesIn(s) {
+    if (seasonEpisodes && seasonEpisodes.has(s)) return seasonEpisodes.get(s);
+    return Number(currentMovie.episodes) || 9999;
+}
+
+function maxEpisode() { return episodesIn(season); }
+
+// Brings a season number back to a real one (closest valid season)
+function clampSeason(s) {
+    const list = seasonList();
+    if (list.includes(s)) return s;
+    if (!seasonEpisodes) return Math.min(s, Number(currentMovie.seasons) || s);
+    let best = list[0];
+    for (const n of list) if (n <= s) best = n;
+    return best;
+}
+
+function fillSelect(select, numbers, selected) {
+    const values = numbers.includes(selected) ? numbers : [...numbers, selected].sort((a, b) => a - b);
     select.textContent = "";
-    for (let n = 1; n <= count; n++) {
+    for (const n of values) {
         const option = document.createElement("option");
         option.value = String(n);
         option.textContent = String(n);
@@ -74,10 +114,17 @@ function fillSelect(select, count, selected) {
     select.value = String(selected);
 }
 
+// The episode list always shows the episodes of the CURRENT season only
+function fillEpisodes() {
+    const limit = episodesIn(season);
+    const count = limit === 9999 ? FALLBACK_EPISODES : limit;
+    fillSelect(episodeInput, Array.from({ length: count }, (_, i) => i + 1), episode);
+}
+
 function loadEpisode() {
     const type = currentMovie.type || "movie";
     if (type !== "movie") {
-        season  = Math.min(season, maxSeason());       // a link like ?season=99 is brought back in range
+        season  = clampSeason(season);                 // a link like ?season=99 is brought back in range
         episode = Math.min(episode, maxEpisode());
     }
     const url = buildPlayerUrl(currentMovie.tmdb_id, type, season, episode);
@@ -92,11 +139,8 @@ function loadEpisode() {
     player.hidden = false;
 
     if (type !== "movie") {
-        // when the database has no limit, Next can go past the listed numbers: grow the list
-        if (season  > seasonInput.options.length)  fillSelect(seasonInput,  season,  season);
-        if (episode > episodeInput.options.length) fillSelect(episodeInput, episode, episode);
-        seasonInput.value = String(season);
-        episodeInput.value = String(episode);
+        fillSelect(seasonInput, seasonList(), season);
+        fillEpisodes();
         titleEl.textContent = currentMovie.title + " - S" + season + " E" + episode;
 
         // keep the address in sync so a refresh or a shared link opens the same episode
@@ -109,12 +153,6 @@ function loadEpisode() {
 
 function setupEpisodePicker() {
     episodeBar.hidden = false;
-
-    // Fill the two dropdowns: every season, and every episode of a season
-    season  = Math.min(season, maxSeason());
-    episode = Math.min(episode, maxEpisode());
-    fillSelect(seasonInput,  Number(currentMovie.seasons)  || FALLBACK_SEASONS,  season);
-    fillSelect(episodeInput, Number(currentMovie.episodes) || FALLBACK_EPISODES, episode);
 
     seasonInput.addEventListener("change", () => {
         season = positiveInt(seasonInput.value);
@@ -130,22 +168,22 @@ function setupEpisodePicker() {
     prevEpisodeBtn.addEventListener("click", () => {
         if (episode > 1) {
             episode--;
-        } else if (season > 1) {
-            season--;
-            episode = maxEpisode() === 9999 ? 1 : maxEpisode();
         } else {
-            return;
+            const earlier = seasonList().filter((n) => n < season);
+            if (!earlier.length) return;
+            season = earlier[earlier.length - 1];
+            episode = episodesIn(season) === 9999 ? 1 : episodesIn(season);
         }
         loadEpisode();
     });
     nextEpisodeBtn.addEventListener("click", () => {
         if (episode < maxEpisode()) {
             episode++;
-        } else if (season < maxSeason()) {
-            season++;
-            episode = 1;
         } else {
-            return;
+            const later = seasonList().filter((n) => n > season);
+            if (!later.length) return;
+            season = later[0];
+            episode = 1;
         }
         loadEpisode();
     });
@@ -198,7 +236,10 @@ async function init() {
         document.title = "Watching " + movie.title + " - Lumen";
 
         currentMovie = movie;
-        if ((movie.type || "movie") !== "movie") setupEpisodePicker();
+        if ((movie.type || "movie") !== "movie") {
+            await loadSeasonData();          // exact episode count of every season
+            setupEpisodePicker();
+        }
 
         loadEpisode();
         if (!player.hidden) startMarking();
