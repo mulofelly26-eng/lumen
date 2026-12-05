@@ -59,7 +59,7 @@ function validatePassword(password) {
 }
 
 function startSession(res, user) {
-    const token = jwt.sign({ uid: user.id, acct: user.acct || user.id, username: user.username, color: user.color || "#f2b23c" }, JWT_SECRET, {
+    const token = jwt.sign({ uid: user.id, acct: user.acct || user.id, username: user.username, color: user.color || "#f2b23c", age: Number.isInteger(user.age) ? user.age : null }, JWT_SECRET, {
         algorithm: "HS256",
         expiresIn: SESSION_DAYS + "d",
     });
@@ -81,12 +81,26 @@ function requireAuth(req, res, next) {
 
     try {
         const payload = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
-        req.user = { id: payload.uid, acct: payload.acct || payload.uid, username: payload.username, color: payload.color };
+        req.user = { id: payload.uid, acct: payload.acct || payload.uid, username: payload.username, color: payload.color,
+                     age: Number.isInteger(payload.age) ? payload.age : null };
         next();
     } catch {
         res.clearCookie(COOKIE_NAME);
         res.status(401).json({ error: "Your session has expired. Please log in again." });
     }
+}
+
+// Like requireAuth, but never refuses: it only fills in req.user when there is a valid login
+function optionalAuth(req, res, next) {
+    const token = req.cookies && req.cookies[COOKIE_NAME];
+    if (token) {
+        try {
+            const p = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+            req.user = { id: p.uid, acct: p.acct || p.uid, username: p.username, color: p.color,
+                         age: Number.isInteger(p.age) ? p.age : null };
+        } catch { /* expired or invalid: treated as logged out */ }
+    }
+    next();
 }
 
 // ---------- POST /api/auth/register ----------
@@ -139,7 +153,7 @@ router.post("/login", loginLimiter, async (req, res, next) => {
         }
 
         const [rows] = await pool.execute(
-            "SELECT id, username, color, password_hash FROM users WHERE email = ?",
+            "SELECT id, username, color, age, password_hash FROM users WHERE email = ?",
             [email]
         );
         const user = rows[0];
@@ -169,4 +183,4 @@ router.get("/me", requireAuth, (req, res) => {
     res.json({ user: req.user });
 });
 
-module.exports = { router, requireAuth, startSession };
+module.exports = { router, requireAuth, optionalAuth, startSession };

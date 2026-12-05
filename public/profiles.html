@@ -22,8 +22,12 @@
         <div id="profiles" class="who-grid"></div>
 
         <form id="add-form" class="who-form" hidden>
+            <h2 id="form-title">Add profile</h2>
             <label>Profile name
                 <input id="p-name" type="text" maxlength="30" autocomplete="off" required>
+            </label>
+            <label>Age (titles for older viewers stay hidden)
+                <input id="p-age" type="number" min="1" max="99" inputmode="numeric" required>
             </label>
             <fieldset>
                 <legend>Colour</legend>
@@ -32,6 +36,15 @@
             <div class="who-actions">
                 <button type="submit" class="btn btn-primary">Save profile</button>
                 <button type="button" id="cancel" class="btn btn-ghost">Cancel</button>
+            </div>
+        </form>
+
+        <form id="pw-form" class="who-form" hidden>
+            <p id="pw-text"></p>
+            <input id="pw-input" type="password" autocomplete="current-password" aria-label="Account password">
+            <div class="who-actions">
+                <button type="submit" class="btn btn-primary">Continue</button>
+                <button type="button" id="pw-cancel" class="btn btn-ghost">Cancel</button>
             </div>
         </form>
 

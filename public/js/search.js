@@ -42,6 +42,7 @@ function createCard(movie, index) {
     const rating = Number(movie.rating);
     if (movie.rating !== null && movie.rating !== "" && !Number.isNaN(rating)) parts.push(rating.toFixed(1));
     if (movie.type && movie.type !== "movie") parts.push(movie.type === "anime" ? "Anime" : "TV");
+    if (movie.age_rating) parts.push(movie.age_rating);
     sub.textContent = parts.join(" | ");
 
     card.append(poster, title, sub);

@@ -1,8 +1,3 @@
--- =====================================================
--- Lumen movie site: database script
--- Run the whole file once. It is safe to run again:
--- it drops and recreates the tables (all data is lost).
--- =====================================================
 
 CREATE DATABASE IF NOT EXISTS lumen
     CHARACTER SET utf8mb4
@@ -174,3 +169,6 @@ ALTER TABLE users
     ADD COLUMN display_name VARCHAR(30) NULL,
     ADD COLUMN color VARCHAR(7) NOT NULL DEFAULT '#f2b23c',
     ADD CONSTRAINT fk_users_parent FOREIGN KEY (parent_id) REFERENCES users (id) ON DELETE CASCADE;
+
+    ALTER TABLE users ADD COLUMN age TINYINT UNSIGNED NULL;
+ALTER TABLE movies ADD COLUMN age_rating VARCHAR(10) NULL, ADD COLUMN min_age TINYINT UNSIGNED NULL;

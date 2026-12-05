@@ -15,7 +15,7 @@ function parseId(value) {
 router.get("/", async (req, res, next) => {
     try {
         const [rows] = await pool.execute(
-            `SELECT m.id, m.title, m.release_year, m.rating, m.poster_url
+            `SELECT m.id, m.age_rating, m.min_age, m.title, m.release_year, m.rating, m.poster_url
              FROM watchlist w
              JOIN movies m ON m.id = w.movie_id
              WHERE w.user_id = ?

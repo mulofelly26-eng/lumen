@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 const { router: authRouter, requireAuth } = require("./auth");
 const watchlistRouter = require("./watchlist");
+const { ageGate } = require("./age");
  
 const app = express();
  
@@ -44,13 +45,14 @@ const PORT = process.env.PORT || 3000;
  
 app.use(express.json({ limit: "10kb" }));       // login forms are tiny: refuse big bodies
 app.use(cookieParser());
+app.use("/api", ageGate);
  
 // Wraps an async route so any error goes to the error handler at the bottom
 const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
  
 // Base query: a movie with its genres joined into one text value
 const MOVIE_LIST_SQL = `
-    SELECT m.id, m.type, m.seasons, m.episodes, m.title, m.release_year, m.rating, m.poster_url,
+    SELECT m.id, m.age_rating, m.min_age, m.type, m.seasons, m.episodes, m.title, m.release_year, m.rating, m.poster_url,
            GROUP_CONCAT(g.name ORDER BY g.name SEPARATOR ', ') AS genres
     FROM movies m
     LEFT JOIN movie_genres mg ON mg.movie_id = m.id
@@ -316,7 +318,7 @@ app.post("/api/movies/:id/watched", requireAuth, asyncHandler(async (req, res) =
 // GET /api/history  ->  movies the logged-in user started but did not finish, latest first
 app.get("/api/history", requireAuth, asyncHandler(async (req, res) => {
     const [rows] = await pool.execute(
-        `SELECT m.id, m.title, m.release_year, m.poster_url,
+        `SELECT m.id, m.age_rating, m.min_age, m.title, m.release_year, m.poster_url,
                 h.progress_seconds, h.duration_seconds
          FROM watch_history h
          JOIN movies m ON m.id = h.movie_id

@@ -23,3 +23,10 @@
 .swatches input:checked + label, .swatches input:focus-visible + label { border-color: var(--text); }
 .who-actions { display: flex; gap: 10px; }
 .form-error { min-height: 1.4em; color: #ff8a8a; font-size: 0.92rem; margin-bottom: 12px; }
+
+.who-age { font-size: 0.8rem; color: var(--muted); margin-top: -4px; }
+.who-buttons { display: flex; gap: 6px; }
+.who-edit { padding: 4px 10px; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.who-form h2 { font-family: var(--font-display); font-size: 1.2rem; color: var(--text); }
+.who-form input[type=number], .who-form input[type=password] { width: 100%; margin-top: 6px; padding: 10px 14px; background: var(--bg); color: var(--text); border: 1px solid #2a3144; border-radius: 8px; font: inherit; }
+.who-form p { color: var(--text); font-size: 0.95rem; }
