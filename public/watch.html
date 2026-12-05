@@ -61,36 +61,40 @@
             text-transform: uppercase;
         }
 
-        .episode-bar input[type="number"] {
-            width: 4.5em;
-            padding: 8px 10px;
+        .episode-bar select {
+            min-width: 5.5em;
+            padding: 10px 38px 10px 16px;
             font: inherit;
-            font-size: 1rem;
+            font-size: 1.05rem;
             font-weight: 700;
-            text-align: center;
             color: #fff;
-            background: #0b0b0e;
+            background-color: #0b0b0e;
+            /* yellow arrow */
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%23ffc929' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
             border: 2px solid rgba(255, 255, 255, 0.25);
             border-radius: 10px;
-            -moz-appearance: textfield;
-            appearance: textfield;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
 
-        .episode-bar input[type="number"]::-webkit-outer-spin-button,
-        .episode-bar input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .episode-bar input[type="number"]:hover {
+        .episode-bar select:hover {
             border-color: rgba(255, 255, 255, 0.55);
         }
 
-        .episode-bar input[type="number"]:focus {
+        .episode-bar select:focus,
+        .episode-bar select:focus-visible {
             outline: none;
             border-color: var(--accent);
             box-shadow: 0 0 0 3px rgba(255, 201, 41, 0.25);
+        }
+
+        .episode-bar select option {
+            color: #fff;
+            background: #15151a;
         }
 
         .episode-bar button {
@@ -188,8 +192,8 @@
 
         <!-- Season / episode picker: watch.js shows it only for tv shows and animes -->
         <div id="episode-bar" class="episode-bar" hidden>
-            <label class="field"><span>Season</span> <input type="number" id="season-input" min="1" max="9999" value="1"></label>
-            <label class="field"><span>Episode</span> <input type="number" id="episode-input" min="1" max="9999" value="1"></label>
+            <label class="field"><span>Season</span> <select id="season-input"><option value="1">1</option></select></label>
+            <label class="field"><span>Episode</span> <select id="episode-input"><option value="1">1</option></select></label>
             <button type="button" id="prev-episode">&larr; Previous</button>
             <button type="button" id="next-episode">Next &rarr;</button>
         </div>

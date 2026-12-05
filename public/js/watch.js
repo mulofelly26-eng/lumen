@@ -57,6 +57,23 @@ let episode = positiveInt(params.get("episode"));
 function maxSeason()  { return Number(currentMovie.seasons)  || 9999; }
 function maxEpisode() { return Number(currentMovie.episodes) || 9999; }
 
+// How many entries the dropdowns list. If the database has no number for a title,
+// we still show a sensible list (and always include the current value).
+const FALLBACK_SEASONS  = 20;
+const FALLBACK_EPISODES = 100;
+
+function fillSelect(select, count, selected) {
+    count = Math.max(count, selected);
+    select.textContent = "";
+    for (let n = 1; n <= count; n++) {
+        const option = document.createElement("option");
+        option.value = String(n);
+        option.textContent = String(n);
+        select.appendChild(option);
+    }
+    select.value = String(selected);
+}
+
 function loadEpisode() {
     const type = currentMovie.type || "movie";
     if (type !== "movie") {
@@ -75,8 +92,11 @@ function loadEpisode() {
     player.hidden = false;
 
     if (type !== "movie") {
-        seasonInput.value = season;
-        episodeInput.value = episode;
+        // when the database has no limit, Next can go past the listed numbers: grow the list
+        if (season  > seasonInput.options.length)  fillSelect(seasonInput,  season,  season);
+        if (episode > episodeInput.options.length) fillSelect(episodeInput, episode, episode);
+        seasonInput.value = String(season);
+        episodeInput.value = String(episode);
         titleEl.textContent = currentMovie.title + " - S" + season + " E" + episode;
 
         // keep the address in sync so a refresh or a shared link opens the same episode
@@ -89,23 +109,45 @@ function loadEpisode() {
 
 function setupEpisodePicker() {
     episodeBar.hidden = false;
-    seasonInput.max  = maxSeason();
-    episodeInput.max = maxEpisode();
+
+    // Fill the two dropdowns: every season, and every episode of a season
+    season  = Math.min(season, maxSeason());
+    episode = Math.min(episode, maxEpisode());
+    fillSelect(seasonInput,  Number(currentMovie.seasons)  || FALLBACK_SEASONS,  season);
+    fillSelect(episodeInput, Number(currentMovie.episodes) || FALLBACK_EPISODES, episode);
 
     seasonInput.addEventListener("change", () => {
-        season = Math.min(positiveInt(seasonInput.value), maxSeason());
+        season = positiveInt(seasonInput.value);
         episode = 1;                         // a new season starts at episode 1
         loadEpisode();
     });
     episodeInput.addEventListener("change", () => {
-        episode = Math.min(positiveInt(episodeInput.value), maxEpisode());
+        episode = positiveInt(episodeInput.value);
         loadEpisode();
     });
+
+    // Next / Previous also move across seasons: last episode -> next season's episode 1
     prevEpisodeBtn.addEventListener("click", () => {
-        if (episode > 1) { episode--; loadEpisode(); }
+        if (episode > 1) {
+            episode--;
+        } else if (season > 1) {
+            season--;
+            episode = maxEpisode() === 9999 ? 1 : maxEpisode();
+        } else {
+            return;
+        }
+        loadEpisode();
     });
     nextEpisodeBtn.addEventListener("click", () => {
-        if (episode < maxEpisode()) { episode++; loadEpisode(); }
+        if (episode < maxEpisode()) {
+            episode++;
+        } else if (season < maxSeason()) {
+            season++;
+            episode = 1;
+        } else {
+            return;
+        }
+        loadEpisode();
     });
 }
 
