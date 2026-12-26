@@ -92,3 +92,4 @@ ALTER TABLE movies DROP INDEX uq_movies_tmdb_id,
 
     ALTER TABLE users ADD COLUMN age TINYINT UNSIGNED NULL;
 ALTER TABLE movies ADD COLUMN age_rating VARCHAR(10) NULL, ADD COLUMN min_age TINYINT UNSIGNED NULL;
+SELECT * FROM movies WHERE title = 'One piece';

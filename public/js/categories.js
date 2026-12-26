@@ -17,7 +17,7 @@
         .cat-tile { display: grid; gap: 12px; align-content: start; transition: transform 0.2s; }
         .cat-tile:hover, .cat-tile:focus-visible { transform: translateY(-3px); }
         .cat-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .cat-slot { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden;
+        .cat-slot { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden;
             background: var(--surface); box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
         .cat-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s ease; }
         .cat-name { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; transition: color 0.2s; }
