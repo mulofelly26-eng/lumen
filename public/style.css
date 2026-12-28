@@ -1,13 +1,12 @@
-
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap");
- 
+
 /* =====================================================================
    Lumen: dark room, one source of light.
    --glow is the colour of whatever poster is featured; hero.js changes it
    and the whole page warms or cools with it.
    ===================================================================== */
 @property --glow { syntax: "<color>"; inherits: true; initial-value: #6b7280; }
- 
+
 :root {
     --bg: #0b0d12;          /* ink */
     --surface: #141923;     /* night */
@@ -17,21 +16,21 @@
     --accent: #f5f3ee;      /* white: main buttons and active states */
     --accent-dark: #d2cec4;
     --glow: #6b7280;
- 
+
     --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
     --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
- 
+
     --nav-h: 68px;
     --gutter: clamp(16px, 4vw, 56px);
     --card-w: clamp(130px, 18vw, 190px);
- 
+
     transition: --glow 1.4s ease;
 }
- 
+
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
- 
+
 body {
     position: relative;
     margin: 0;
@@ -41,7 +40,7 @@ body {
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 }
- 
+
 /* the light spilling down from the top of the page */
 body::before {
     content: "";
@@ -51,18 +50,18 @@ body::before {
     background: radial-gradient(70% 60% at 12% 0%, color-mix(in srgb, var(--glow) 28%, transparent), transparent 70%);
     pointer-events: none;
 }
- 
+
 main, .footer { position: relative; }
- 
+
 a { color: inherit; text-decoration: none; }
 h1, h2, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
- 
+
 .visually-hidden {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap;
 }
- 
+
 /* ---------- Navbar: logo, a floating glass pill in the middle, account on the right ---------- */
 .navbar {
     position: sticky; top: 0; z-index: 100;
@@ -72,10 +71,10 @@ h1, h2, p { margin: 0; }
 }
 .navbar > * { pointer-events: auto; }
 .navbar.is-solid { background: linear-gradient(to bottom, rgba(8, 9, 12, 0.9), rgba(8, 9, 12, 0)); }
- 
+
 .logo { grid-column: 1; justify-self: start; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; letter-spacing: -0.03em; color: var(--text); }
 .navbar .btn-login, .navbar .profile { grid-column: 3; justify-self: end; }
- 
+
 .pill {
     grid-column: 2; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px;
     background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -88,7 +87,7 @@ h1, h2, p { margin: 0; }
 .pill a:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
 .pill a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.22); }
 .pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
- 
+
 /* The search box only shows on the search page. Elsewhere the pill's magnifier leads there. */
 .search { display: none; grid-column: 2; width: min(560px, 90vw); }
 body[data-page="search"] .search { display: flex; }
@@ -104,7 +103,7 @@ body[data-page="search"] .pill { display: none; }
     border-radius: 0 999px 999px 0; font: inherit; font-size: 0.9rem; cursor: pointer; transition: background 0.2s;
 }
 .search button:hover { background: rgba(255, 255, 255, 0.26); }
- 
+
 /* ---------- Buttons (round) ---------- */
 .btn {
     display: inline-block; padding: 11px 26px; border-radius: 999px;
@@ -117,11 +116,11 @@ body[data-page="search"] .pill { display: none; }
 .btn-primary:hover { background: var(--accent-dark); }
 .btn-ghost { background: rgba(255, 255, 255, 0.12); color: var(--text); border-color: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
- 
+
 /* ---------- Rows ---------- */
 .row { margin-top: 12px; }
 .row h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 3vw, 1.75rem); letter-spacing: -0.02em; padding: 0 var(--gutter); margin-bottom: 8px; }
- 
+
 .row-scroll {
     display: flex; gap: 16px; padding: 18px var(--gutter) 28px;
     overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--gutter);
@@ -129,9 +128,9 @@ body[data-page="search"] .pill { display: none; }
 }
 .row-scroll::-webkit-scrollbar { height: 8px; }
 .row-scroll::-webkit-scrollbar-thumb { background: #2a3144; border-radius: 4px; }
- 
+
 .row-message { color: var(--muted); padding: 40px 0; }
- 
+
 /* loading: poster-shaped boxes instead of the word "Loading" */
 .row-skeleton {
     flex: none; width: 100%; height: calc(var(--card-w) * 1.5); color: transparent; overflow: hidden;
@@ -139,26 +138,26 @@ body[data-page="search"] .pill { display: none; }
     animation: shimmer 1.4s ease-in-out infinite alternate;
 }
 @keyframes shimmer { from { opacity: 0.45; } to { opacity: 1; } }
- 
+
 /* ---------- Cards ---------- */
 .card { flex: 0 0 var(--card-w); width: var(--card-w); max-width: var(--card-w); min-width: 0; scroll-snap-align: start; }
- 
+
 .poster {
     aspect-ratio: 2 / 3; display: flex; align-items: flex-end; padding: 12px;
     border-radius: 14px; overflow: hidden; transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 img.poster { display: block; width: 100%; object-fit: cover; padding: 0; }
 .poster span { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; line-height: 1.1; color: rgba(255, 255, 255, 0.92); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
- 
+
 .card:hover .poster, .card:focus-visible .poster {
     transform: translateY(-6px);
     box-shadow: 0 22px 40px -14px color-mix(in srgb, var(--glow) 75%, transparent);
 }
- 
+
 .card-title, .card-sub { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-title { margin-top: 10px; font-weight: 600; font-size: 0.95rem; }
 .card-sub { color: var(--muted); font-size: 0.85rem; }
- 
+
 /* Top rated is a ranking, so it shows ranks: the first ten, with big outlined numbers */
 .row-scroll[data-row="top"] { counter-reset: rank; }
 .row-scroll[data-row="top"] .card { counter-increment: rank; position: relative; }
@@ -169,7 +168,7 @@ img.poster { display: block; width: 100%; object-fit: cover; padding: 0; }
     font-size: clamp(3.4rem, 8vw, 5.6rem); line-height: 1; color: transparent;
     -webkit-text-stroke: 2px rgba(236, 232, 223, 0.95); text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
 }
- 
+
 /* placeholder posters (when a title has no image) */
 .p1 { background: linear-gradient(160deg, #3b5b7a, #12202e); }
 .p2 { background: linear-gradient(160deg, #b5683a, #3a1d12); }
@@ -179,16 +178,16 @@ img.poster { display: block; width: 100%; object-fit: cover; padding: 0; }
 .p6 { background: linear-gradient(160deg, #2e5fa8, #0b1730); }
 .p7 { background: linear-gradient(160deg, #a14b4b, #2d1010); }
 .p8 { background: linear-gradient(160deg, #4a7f8c, #10272d); }
- 
+
 /* used by the details, watch and My List pages */
 @keyframes cardFadeIn { from { opacity: 0; } to { opacity: 1; } }
- 
+
 /* ---------- Footer ---------- */
 .footer { margin-top: 40px; padding: 28px var(--gutter); border-top: 1px solid #1b2130; color: var(--muted); font-size: 0.9rem; }
- 
+
 /* ---------- Phone: bottom tab bar ---------- */
 .tabbar { display: none; }
- 
+
 @media (max-width: 720px) {
     .navbar { grid-template-columns: 1fr auto; gap: 10px 12px; padding-bottom: 12px; }
     .logo { font-size: 1.45rem; }
@@ -197,7 +196,7 @@ img.poster { display: block; width: 100%; object-fit: cover; padding: 0; }
     .pill { display: none; }
     body[data-page="search"] .search { grid-column: 1 / -1; grid-row: 2; width: auto; }
     .row-scroll { gap: 12px; }
- 
+
     body { padding-bottom: 76px; }
     .tabbar {
         position: fixed; z-index: 200; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around;
@@ -208,8 +207,79 @@ img.poster { display: block; width: 100%; object-fit: cover; padding: 0; }
     .tabbar svg { width: 24px; height: 24px; fill: currentColor; }
     .tabbar a[aria-current="page"] { color: var(--accent); }
 }
- 
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; animation: none !important; }
 }
+
+
+/* =====================================================================
+   Motion. The card hover copies the recording: the picture dims and grows a little,
+   a round play button and the details fade in over it, and the other cards step back.
+   ===================================================================== */
+:root { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ---------- Page to page: a soft fade and rise (Chrome, Edge, Safari) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: 220ms ease both vt-out; }
+    ::view-transition-new(root) { animation: 460ms var(--ease) both vt-in; }
+    ::view-transition-old(nav), ::view-transition-new(nav) { animation: none; }   /* the navbar stays put */
+    .navbar { view-transition-name: nav; }
+}
+@keyframes vt-out { to { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* browsers without page transitions (Firefox): the page rises in when it arrives */
+@supports not (view-transition-name: none) {
+    main { animation: page-in 0.5s var(--ease) both; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- Sections rise into view as you scroll ---------- */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.reveal.in-view { opacity: 1; transform: none; }
+
+/* ---------- Cards ---------- */
+.card { position: relative; transition: transform 0.45s var(--ease), opacity 0.35s ease; }
+
+.card-hover {
+    position: absolute; z-index: 1; top: 0; left: 0; width: 100%; aspect-ratio: 2 / 3; border-radius: 14px;
+    display: grid; place-content: center; justify-items: center; gap: 12px; padding: 12px; text-align: center;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.34));
+    opacity: 0; transition: opacity 0.35s ease; pointer-events: none;
+}
+.card-play {
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") 53% 50% / 24px no-repeat;
+    backdrop-filter: blur(6px); transform: scale(0.6); transition: transform 0.5s var(--ease);
+}
+.card-meta { font-size: 0.85rem; font-weight: 600; color: #fff; opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease 0.05s, transform 0.5s var(--ease) 0.05s; }
+
+@media (hover: hover) and (pointer: fine) {
+    .card:hover, .card:focus-visible { transform: translateY(-6px) scale(1.04); z-index: 3; }
+    .card:hover .poster, .card:focus-visible .poster {
+        transform: none; box-shadow: 0 26px 46px -16px color-mix(in srgb, var(--glow) 80%, transparent);
+    }
+    .card:hover .card-hover, .card:focus-visible .card-hover { opacity: 1; }
+    .card:hover .card-play, .card:focus-visible .card-play { transform: scale(1); }
+    .card:hover .card-meta, .card:focus-visible .card-meta { opacity: 1; transform: none; }
+    .row-scroll:hover .card:not(:hover), .results:hover .card:not(:hover) { opacity: 0.5; }
+}
+
+/* ---------- Buttons ---------- */
+.btn, .hero-surprise, .hero-sound, .pill a, .tabbar a {
+    transition: transform 0.3s var(--ease), background 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.3s;
+}
+.hero-actions .btn-primary::before { transition: transform 0.4s var(--ease); }
+
+@media (hover: hover) and (pointer: fine) {
+    .btn:hover, .hero-surprise:hover { transform: translateY(-2px) scale(1.04); }
+    .btn-primary:hover { box-shadow: 0 14px 34px -8px rgba(255, 255, 255, 0.5); }
+    .btn-ghost:hover, .hero-surprise:hover, .btn-login:hover { box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--glow) 75%, transparent); }
+    .hero-actions .btn-primary:hover::before { transform: scale(1.14); }
+    .pill a:hover { transform: scale(1.07); }
+    .hero-sound:hover { transform: scale(1.05); }
+}
+.btn:active, .hero-surprise:active, .hero-sound:active, .pill a:active, .tabbar a:active { transform: scale(0.95); }

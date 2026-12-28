@@ -150,6 +150,14 @@
             dot.setAttribute("aria-current", String(i === index));
         });
 
+        // the text glides in again for every title, one line after the other
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            [...document.querySelector(".hero-content").children].forEach((el, i) => el.animate(
+                [{ opacity: 0, transform: "translateY(22px)" }, { opacity: 1, transform: "none" }],
+                { duration: 700, delay: i * 90, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" }
+            ));
+        }
+
         loadVideo(movie.trailer_url);
     }
 
