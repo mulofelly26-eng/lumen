@@ -46,6 +46,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "10kb" }));       // login forms are tiny: refuse big bodies
 app.use(cookieParser());
 app.use("/api", ageGate);
+
  
 // Wraps an async route so any error goes to the error handler at the bottom
 const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -335,7 +336,15 @@ app.get("/api/history", requireAuth, asyncHandler(async (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/watchlist", watchlistRouter);
 app.use("/api/profiles", require("./profiles"));
- 
+app.get("/api/covers", asyncHandler(async (req, res) => {
+    const type = ["movie", "tv", "anime"].includes(req.query.type) ? req.query.type : "movie";
+    const [rows] = await pool.execute(
+        `SELECT id, title, backdrop_url, min_age FROM movies
+         WHERE type = ? AND backdrop_url IS NOT NULL AND backdrop_url <> ''
+         ORDER BY RAND() LIMIT 12`, [type]);
+    res.set("Cache-Control", "no-store");
+    res.json(rows);
+}));
 // Unknown /api routes
 app.use("/api", (req, res) => {
     res.status(404).json({ error: "API route not found" });
