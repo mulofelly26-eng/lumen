@@ -1,3 +1,8 @@
+// Navbar account button.
+// Logged out: the normal "Log in" button stays.
+// Logged in:  it becomes a round avatar with the first letter of the username,
+//             and clicking it opens a small menu with a "Log out" button.
+// Add <script src="js/nav.js" defer></script> to every page that has the navbar.
 (async function () {
     const loginLink = document.querySelector(".btn-login");
     if (!loginLink) return;
@@ -30,7 +35,9 @@
             background: var(--surface); border: 1px solid #2a3144; border-radius: 10px;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
         }
-        .profile-menu[hidden] { display: none; }
+        .profile-menu { transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.3s allow-discrete; }
+        .profile-menu[hidden] { display: none; opacity: 0; transform: translateY(-8px) scale(0.98); }
+        @starting-style { .profile-menu { opacity: 0; transform: translateY(-8px) scale(0.98); } }
         .profile-name { padding: 8px 10px 10px; margin: 0 0 6px; border-bottom: 1px solid #2a3144; font-size: 0.9rem; color: var(--muted); }
         .profile-name strong { display: block; color: var(--text); font-size: 1rem; overflow: hidden; text-overflow: ellipsis; }
         .profile-logout {

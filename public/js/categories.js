@@ -1,87 +1,55 @@
 // "Browse by category" on the home page: Movies, TV Shows, Anime.
-// No coloured background: each category is just three posters that change every few seconds
-// (a different random set on every visit), with the category name underneath.
+// Each category is one landscape picture with a dark shade and its name on top.
+// The picture is the backdrop of a random title of that category; if backdrops are not saved yet
+// (see fill-backdrops.js), a poster is used instead.
 (function () {
     const firstRow = document.querySelector("main .row");
     if (!firstRow) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const SLOTS = 3;              // posters shown for each category
-    const SWAP_EVERY_MS = 4500;   // each poster changes this often (one after another)
-
     const style = document.createElement("style");
     style.textContent = `
         .cats { padding: 24px var(--gutter) 0; }
-        .cats h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.25rem, 3vw, 1.6rem); margin-bottom: 14px; }
-        .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 24px; }
-        .cat-tile { display: grid; gap: 12px; align-content: start; transition: transform 0.2s; }
-        .cat-tile:hover, .cat-tile:focus-visible { transform: translateY(-3px); }
-        .cat-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .cat-slot { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden;
-            background: var(--surface); box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
-        .cat-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s ease; }
-        .cat-name { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; transition: color 0.2s; }
-        .cat-tile:hover .cat-name, .cat-tile:focus-visible .cat-name { color: var(--accent); }
-        @media (max-width: 720px) {
-            .cat-grid { grid-template-columns: 1fr; }
-            .cat-posters { max-width: 360px; }
+        .cats h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 3vw, 1.75rem); letter-spacing: -0.02em; margin-bottom: 14px; }
+        .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .cat-tile { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; isolation: isolate;
+            background: var(--surface); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+        .cat-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+            transition: opacity 0.8s ease, transform 0.9s var(--ease); }
+        .cat-img.loaded { opacity: 0.72; }
+        .cat-tile::after { content: ""; position: absolute; inset: 0; transition: opacity 0.45s ease;
+            background: linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0.3) 55%, rgba(0,0,0,0.4)); }
+        .cat-name { position: absolute; z-index: 1; left: 22px; bottom: 18px; font-family: var(--font-display); font-weight: 800;
+            font-size: clamp(1.7rem, 3vw, 2.5rem); letter-spacing: -0.03em; line-height: 1; text-shadow: 0 2px 16px rgba(0,0,0,0.65);
+            transition: transform 0.45s var(--ease); }
+        @media (hover: hover) and (pointer: fine) {
+            .cat-tile:hover, .cat-tile:focus-visible { transform: translateY(-5px); box-shadow: 0 24px 44px -18px color-mix(in srgb, var(--glow) 70%, transparent); }
+            .cat-tile:hover .cat-img, .cat-tile:focus-visible .cat-img { transform: scale(1.07); opacity: 0.88; }
+            .cat-tile:hover .cat-name, .cat-tile:focus-visible .cat-name { transform: translateY(-4px); }
         }
+        @media (max-width: 720px) { .cat-grid { grid-template-columns: 1fr; gap: 14px; } }
     `;
     document.head.appendChild(style);
 
-    function shuffle(list) {
-        const copy = [...list];
-        for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-    }
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-    // Poster addresses of one category, in random order
-    async function loadPosters(type) {
+    // A landscape backdrop first; a poster only if there are none yet
+    async function findPicture(type) {
+        try {
+            const response = await fetch("/api/covers?type=" + type);
+            if (response.ok) {
+                const covers = (await response.json()).filter((item) => item.backdrop_url);
+                if (covers.length) return { url: pick(covers).backdrop_url, position: "center" };
+            }
+        } catch { /* the server may not have the covers route yet */ }
+
         try {
             const response = await fetch("/api/movies?type=" + type);
-            if (!response.ok) return [];
-            const items = await response.json();
-            return shuffle(
-                items.filter((item) => (item.type || "movie") === type && item.poster_url).map((item) => item.poster_url)
-            ).slice(0, 12);
-        } catch {
-            return [];
-        }
-    }
-
-    function fillSlots(slotBoxes, posters) {
-        const images = [];
-        slotBoxes.forEach((box, i) => {
-            if (i >= posters.length) return;                // not enough posters: the slot stays empty
-            const img = document.createElement("img");
-            img.alt = "";
-            img.src = posters[i];
-            img.addEventListener("error", () => img.remove());
-            box.appendChild(img);
-            images.push(img);
-        });
-
-        // Nothing to rotate, or the visitor asked for less motion
-        if (reduceMotion || posters.length <= images.length) return;
-
-        let next = images.length;
-        function swap(img) {
-            const url = posters[next++ % posters.length];
-            const loader = new Image();
-            loader.onload = () => {
-                img.style.opacity = 0;                      // fade out, change picture, fade in
-                setTimeout(() => { img.src = url; img.style.opacity = 1; }, 600);
-            };
-            loader.src = url;
-        }
-
-        images.forEach((img, i) => {
-            // The posters change one after another instead of all together
-            setTimeout(() => setInterval(() => swap(img), SWAP_EVERY_MS), i * 1500);
-        });
+            if (response.ok) {
+                const items = (await response.json()).filter((item) => (item.type || "movie") === type && item.poster_url);
+                if (items.length) return { url: pick(items).poster_url, position: "center 22%" };
+            }
+        } catch { /* leave the tile without a picture */ }
+        return null;
     }
 
     const section = document.createElement("section");
@@ -98,26 +66,23 @@
         tile.className = "cat-tile";
         tile.href = "browse.html?type=" + type;
 
-        const posters = document.createElement("div");
-        posters.className = "cat-posters";
-        posters.setAttribute("aria-hidden", "true");        // decoration: the name below names the link
-        const slotBoxes = [];
-        for (let i = 0; i < SLOTS; i++) {
-            const slot = document.createElement("div");
-            slot.className = "cat-slot";
-            posters.appendChild(slot);
-            slotBoxes.push(slot);
-        }
-
-        const label = document.createElement("span");
+        const label = document.createElement("strong");
         label.className = "cat-name";
         label.textContent = name;
-
-        tile.append(posters, label);
+        tile.appendChild(label);
         grid.appendChild(tile);
 
-        // The tile appears at once; the posters are added when they have loaded
-        loadPosters(type).then((list) => fillSlots(slotBoxes, list));
+        findPicture(type).then((picture) => {
+            if (!picture) return;
+            const img = document.createElement("img");
+            img.className = "cat-img";
+            img.alt = "";
+            img.style.objectPosition = picture.position;
+            img.addEventListener("load", () => img.classList.add("loaded"));     // fades in once it has arrived
+            img.addEventListener("error", () => img.remove());
+            img.src = picture.url;
+            tile.prepend(img);
+        });
     });
 
     section.append(h2, grid);

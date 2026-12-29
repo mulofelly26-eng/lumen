@@ -283,3 +283,33 @@ img.poster { display: block; width: 100%; object-fit: cover; padding: 0; }
     .hero-sound:hover { transform: scale(1.05); }
 }
 .btn:active, .hero-surprise:active, .hero-sound:active, .pill a:active, .tabbar a:active { transform: scale(0.95); }
+
+
+/* =====================================================================
+   Cards show only the title. Year, rating, age and the rest appear over the poster on hover.
+   (On touch screens there is no hover, so the details stay under the title there.)
+   ===================================================================== */
+@media (hover: hover) and (pointer: fine) {
+    .card-sub {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;      /* hidden, but still read aloud */
+        clip: rect(0 0 0 0); white-space: nowrap;
+    }
+}
+.card-title { transition: color 0.3s ease; }
+.card:hover .card-title, .card:focus-visible .card-title { color: #fff; }
+.card-meta { text-wrap: balance; line-height: 1.4; }
+
+/* =====================================================================
+   Soft transitions for every interactive state, on every page
+   ===================================================================== */
+:where(a, button, summary, input, select, textarea) {
+    transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 4px rgba(245, 243, 238, 0.16); }
+
+/* things that open fade and slide in instead of snapping */
+@keyframes open-in { from { opacity: 0; transform: translateY(-8px); } }
+.faq-item[open] > p, .shortcuts[open] > ul { animation: open-in 0.4s var(--ease) both; }
+.who-form:not([hidden]), .resume-note:not([hidden]), .hero-sound:not([hidden]) { animation: open-in 0.4s var(--ease) both; }
+.faq-item summary, .genre-list li, .tabs a, .swatches label { transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease); }
+@media (hover: hover) { .swatches label:hover { transform: scale(1.12); } }
