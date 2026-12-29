@@ -1,4 +1,3 @@
-// The footer used on every page: links to About, FAQ and Contact, plus the TMDB credit.
 (function () {
     const LINKS = [
         ["About us", "about.html"],
@@ -16,6 +15,23 @@
     style.textContent = `
         .logo { display: inline-flex; align-items: center; gap: 10px; }
         .logo img { display: block; border-radius: 8px; }
+
+        /* ---------- Sticky footer: short pages push it to the bottom of the screen ---------- */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+        body > main {
+            flex: 1 0 auto;
+            width: 100%;          /* same width as before; max-width and auto margins still centre it */
+        }
+        body > .site-footer {
+            flex-shrink: 0;       /* main grows to fill short pages, so the footer ends up at the bottom edge */
+        }
+        /* The glow behind the page was a fixed 1100px tall, which made short pages scroll past the footer */
+        body::before { height: min(1100px, 100%); }
 
         /* ---------- Footer: dark night sky, big faded wordmark ---------- */
         .site-footer {
@@ -204,7 +220,8 @@
             stroke-linejoin: round;
         }
 
-        @media (max-width: 760px) {
+        @media (max-width: 720px) {
+            body { padding-bottom: 0; }   /* style.css reserves room for the tab bar here; the footer does it instead */
             .site-footer { margin-top: 56px; padding: 52px 0 76px; }  /* room for the phone tab bar */
             .site-footer-grid { grid-template-columns: 1fr 1fr; }
             .site-footer-brand { grid-column: 1 / -1; }
