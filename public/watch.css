@@ -33,15 +33,26 @@
 /* ---------- Player ---------- */
 .player {
     position: relative;
+    width: 100%;
     aspect-ratio: 16 / 9;
     background: #000;
-    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
     overflow: hidden;
     user-select: none;
+    /* a soft glow in the colour of the page light, like the rest of the site */
+    box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--glow) 60%, transparent);
     animation: cardFadeIn 0.6s ease both;
 }
 
 .player[hidden] { display: none; }
+
+#video-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
 
 .player video {
     display: block;
@@ -225,7 +236,7 @@ kbd {
 
 /* ---------- Mobile ---------- */
 @media (max-width: 720px) {
-    .player { border-radius: 8px; }
+    .player { border-radius: 12px; }
 
     .controls { padding: 28px 10px 6px; }
 
@@ -235,4 +246,162 @@ kbd {
     .ctrl { width: 44px; height: 44px; }
 
     .time { font-size: 0.8rem; }
+}
+
+/* =====================================================================
+   Season / episode bar (TV shows and anime)
+   Same look as the navbar pill: frosted glass, white accent, round shapes.
+   ===================================================================== */
+.episode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    animation: cardFadeIn 0.5s ease both;
+}
+
+.episode-bar[hidden] { display: none; }
+
+.episode-pickers,
+.episode-nav {
+    display: flex;
+    gap: 10px;
+}
+
+.pick {
+    display: grid;
+    gap: 5px;
+}
+
+.pick > span {
+    padding-left: 6px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pick select {
+    min-width: 7.5rem;
+    height: 46px;
+    padding: 0 44px 0 18px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    color-scheme: dark;
+    background-color: rgba(255, 255, 255, 0.08);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%23ece8df' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.pick select:hover { background-color: rgba(255, 255, 255, 0.14); }
+
+.pick select:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-color: var(--accent);
+}
+
+.pick select option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+.ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 22px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.15s var(--ease);
+}
+
+.ep-btn:active { transform: scale(0.97); }
+
+.ep-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Previous: quiet glass button (same as .btn-ghost) */
+.ep-prev {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+.ep-prev:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* Next: the white primary button (same as .btn-primary) */
+.ep-next {
+    background: var(--accent);
+    color: #0b0d12;
+}
+.ep-next:hover { background: var(--accent-dark); }
+
+/* ---------- Phones: two big columns, easy to hit with a thumb ---------- */
+@media (max-width: 720px) {
+    .episode-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-content: stretch;
+        align-items: stretch;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 18px;
+    }
+
+    .episode-pickers,
+    .episode-nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .pick select {
+        width: 100%;
+        min-width: 0;
+        height: 52px;
+        font-size: 16px;          /* 16px stops iPhones from zooming in when you tap it */
+    }
+
+    .ep-btn {
+        width: 100%;
+        height: 52px;
+        padding: 0 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .episode-bar, .player { animation: none; }
+    .ep-btn, .pick select { transition: none; }
 }
