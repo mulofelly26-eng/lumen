@@ -28,7 +28,8 @@ app.use(helmet({
             frameSrc: [
     "'self'",
     "https://www.youtube-nocookie.com",
-    "https://vidsrc.sh"
+    "https://vidsrc.sh",
+    "https://bingeapi.st"
 ],          // trailers
             connectSrc: ["'self'"],
             objectSrc: ["'none'"],
