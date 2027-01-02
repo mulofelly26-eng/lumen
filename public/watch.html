@@ -38,34 +38,53 @@
         <!-- Messages: "no video yet", errors, and so on -->
         <p id="status" class="row-message" aria-live="polite"></p>
 
-        <!-- Season / episode picker: watch.js shows it only for tv shows and animes -->
-        <div id="episode-bar" class="episode-bar" hidden>
-            <div class="episode-pickers">
-                <label class="pick">
-                    <span>Season</span>
-                    <select id="season-input" aria-label="Season"><option value="1">1</option></select>
-                </label>
-                <label class="pick">
-                    <span>Episode</span>
-                    <select id="episode-input" aria-label="Episode"><option value="1">1</option></select>
-                </label>
-            </div>
-            <div class="episode-nav">
-                <button type="button" id="prev-episode" class="ep-btn ep-prev">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-                    <span>Previous</span>
-                </button>
-                <button type="button" id="next-episode" class="ep-btn ep-next">
-                    <span>Next</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-            </div>
-        </div>
+        <div class="watch-layout">
+            <div class="watch-main">
+                <!-- Season / episode picker: watch.js shows it only for tv shows and animes -->
+                <div id="episode-bar" class="episode-bar" hidden>
+                    <div class="episode-pickers">
+                        <label class="pick">
+                            <span>Season</span>
+                            <select id="season-input" aria-label="Season"><option value="1">1</option></select>
+                        </label>
+                        <label class="pick">
+                            <span>Episode</span>
+                            <select id="episode-input" aria-label="Episode"><option value="1">1</option></select>
+                        </label>
+                    </div>
+                    <div class="episode-nav">
+                        <button type="button" id="prev-episode" class="ep-btn ep-prev">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                            <span>Previous</span>
+                        </button>
+                        <button type="button" id="next-episode" class="ep-btn ep-next">
+                            <span>Next</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
 
-        <!-- The external player (one single element with id="player") -->
-        <div id="player" class="player" hidden>
-            <iframe id="video-frame" title="Lumen movie player" allow="autoplay; fullscreen; picture-in-picture"
-                allowfullscreen referrerpolicy="origin"></iframe>
+                <!-- The external player (one single element with id="player") -->
+                <div id="player" class="player" hidden>
+                    <iframe id="video-frame" title="Lumen movie player" allow="autoplay; fullscreen; picture-in-picture"
+                        allowfullscreen referrerpolicy="origin"></iframe>
+                </div>
+            </div>
+
+            <!-- Episode list: js/episodes.js fills it for tv shows and animes -->
+            <aside id="episode-panel" class="ep-panel" aria-label="Episodes" hidden>
+                <div class="ep-panel-inner">
+                    <div class="ep-panel-head">
+                        <h2>Episodes <span id="ep-count" class="ep-count"></span></h2>
+                        <span id="ep-season-label" class="ep-season-label"></span>
+                    </div>
+                    <label class="ep-search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                        <input type="search" id="ep-search" placeholder="Search episodes..." autocomplete="off" aria-label="Search episodes">
+                    </label>
+                    <ol id="ep-list" class="ep-list"></ol>
+                </div>
+            </aside>
         </div>
     </main>
 
@@ -73,6 +92,7 @@
         <p>Lumen. A learning project, built with HTML, CSS and JavaScript.</p>
     </footer>
     <script src="js/watch.js" defer></script>
+    <script src="js/episodes.js" defer></script>
     <script src="js/nav.js" defer></script>
     <script src="js/footer.js" defer></script>
 </body>

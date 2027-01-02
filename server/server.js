@@ -233,8 +233,63 @@ app.get("/api/movies/:id/seasons", asyncHandler(async (req, res) => {
         console.warn("Could not load seasons from TMDB:", err.message);
         res.json({ seasons: [] });                   // not cached, so the next visit tries again
     }
+    
 }));
- 
+// Episode details: /api/movies/:id/seasons/2/episodes
+const episodeCache = new Map();                      
+
+app.get("/api/movies/:id/seasons/:season/episodes", asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const season = Number(req.params.season);
+    if (!Number.isInteger(id) || id < 1 || !Number.isInteger(season) || season < 1 || season > 999) {
+        return res.status(400).json({ error: "Movie id and season must be positive whole numbers" });
+    }
+
+    const key = id + ":" + season;
+    const cached = episodeCache.get(key);
+    if (cached && Date.now() - cached.at < SEASON_CACHE_MS) {
+        res.set("Cache-Control", "public, max-age=3600");
+        return res.json({ season, episodes: cached.episodes });
+    }
+
+    const [rows] = await pool.execute("SELECT tmdb_id, type FROM movies WHERE id = ?", [id]);
+    if (rows.length === 0) {
+        return res.status(404).json({ error: "Movie not found" });
+    }
+    if (rows[0].type === "movie" || !rows[0].tmdb_id || !process.env.TMDB_TOKEN) {
+        return res.json({ season, episodes: [] });
+    }
+
+    try {
+        const response = await fetch(
+            "https://api.themoviedb.org/3/tv/" + encodeURIComponent(rows[0].tmdb_id) +
+                "/season/" + season,
+            {
+                headers: { accept: "application/json", Authorization: "Bearer " + process.env.TMDB_TOKEN },
+                signal: AbortSignal.timeout(5000),
+            }
+        );
+        if (!response.ok) throw new Error("TMDB answered with status " + response.status);
+
+        const data = await response.json();
+        const episodes = (data.episodes || []).map((e) => ({
+            episode: e.episode_number,
+            name: e.name || "",
+            overview: e.overview || "",
+            air_date: e.air_date || null,
+            runtime: e.runtime || null,
+            still: e.still_path || null,             // only the end of the picture address
+        }));
+
+        episodeCache.set(key, { at: Date.now(), episodes });
+        res.set("Cache-Control", "public, max-age=3600");
+        res.json({ season, episodes });
+    } catch (err) {
+        console.warn("Could not load episodes from TMDB:", err.message);
+        res.json({ season, episodes: [] });          // not cached: the next visit tries again
+    }
+}));
+
 // ---------- Playback progress ("Continue watching") ----------
 // The logged-in user, set by requireAuth
 function currentUserId(req) {
