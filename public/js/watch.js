@@ -5,8 +5,8 @@
 // The "tv" pattern is a GUESS: replace it with the exact format the provider gave you.
 // Animes are TV shows on TMDB, so they use the same pattern as "tv".
 const PLAYER_URLS = {
-    movie: "https://bingeapi.st/embed/movie/{id}",
-    tv:    "https://bingeapi.st/embed/tv/{id}/{season}/{episode}"
+    movie: "https://bingeapi.st/embed/movie/{id}?welcome=1&theme=dark",
+    tv:    "https://bingeapi.st/embed/tv/{id}/{season}/{episode}?welcome=1&theme=dark"
 };
 PLAYER_URLS.anime = PLAYER_URLS.tv;
 

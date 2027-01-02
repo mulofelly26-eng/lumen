@@ -328,7 +328,7 @@
     credit.append(tmdb, " API but is not endorsed or certified by TMDB.");
 
     const copy = document.createElement("p");
-    copy.textContent = "\u00A9 " + new Date().getFullYear() + " Lumen. A learning project by Mulo.";
+    copy.textContent = "\u00A9 " + new Date().getFullYear() + " Lumen. All rights reserved.";
 
     const small = document.createElement("div");
     small.className = "site-footer-small";
